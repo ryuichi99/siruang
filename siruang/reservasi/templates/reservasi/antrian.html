@@ -1,0 +1,8 @@
+{% extends 'reservasi/base.html' %}{% block c %}
+<div class="head"><div><h1>Antrian persetujuan</h1><p class="muted" style="margin:0">{{ items|length }} pengajuan menunggu keputusan.</p></div></div>
+<div class="list">{% for i in items %}<article class="card"><div class="item"><div><strong>{{ i.ruang }}</strong> <span class="muted">oleh {{ i.pemohon.username }}</span>
+<div class="when">{{ i.tanggal|date:"l, j F Y" }} · {{ i.jam_mulai|time:"H:i" }}–{{ i.jam_selesai|time:"H:i" }}</div><div class="muted">{{ i.keperluan }} · {{ i.jumlah_peserta }} peserta</div></div></div>
+<div class="row-actions" style="margin-top:.8rem">
+<form method="post" action="{% url 'keputusan' i.pk 'setujui' %}" class="row-actions">{% csrf_token %}<input name="catatan" placeholder="Catatan (opsional)" style="width:200px"><button class="btn primary sm">Setujui</button></form>
+<form method="post" action="{% url 'keputusan' i.pk 'tolak' %}" class="row-actions" data-confirm="Tolak pengajuan ini?">{% csrf_token %}<input name="catatan" placeholder="Alasan penolakan" style="width:200px"><button class="btn danger sm">Tolak</button></form></div></article>
+{% empty %}<p class="empty">Antrian kosong. Tidak ada pengajuan yang menunggu.</p>{% endfor %}</div>{% endblock %}

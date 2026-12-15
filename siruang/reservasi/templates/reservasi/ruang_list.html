@@ -1,0 +1,13 @@
+{% extends 'reservasi/base.html' %}{% block c %}
+<div class="head"><div><h1>Pilih ruang</h1><p class="muted" style="margin:0">{{ ruang|length }} ruang tersedia untuk diajukan.</p></div>
+{% if pengelola %}<a class="btn primary" href="{% url 'ruang_baru' %}">Tambah ruang</a>{% endif %}</div>
+<div class="tools"><input id="cari" type="search" placeholder="Cari nama ruang atau gedung" aria-label="Cari ruang">
+<div class="chips"><button class="chip on" data-min="0">Semua</button><button class="chip" data-min="10">10+ orang</button><button class="chip" data-min="30">30+ orang</button><button class="chip" data-min="60">60+ orang</button></div></div>
+<div class="grid">{% for r in ruang %}<article class="card room" data-ruang data-nama="{{ r }}" data-kap="{{ r.kapasitas }}">
+<h2>{{ r.nama }}</h2><div class="muted">{{ r.gedung }}</div>
+<div class="meta"><span>Kapasitas {{ r.kapasitas }} orang</span></div>
+<div class="row-actions"><a class="btn primary sm" href="{% url 'reservasi_baru' %}?ruang={{ r.pk }}">Pesan ruang ini</a>
+{% if pengelola %}<a class="btn sm" href="{% url 'ruang_ubah' r.pk %}">Ubah</a>
+<form method="post" action="{% url 'ruang_hapus' r.pk %}" data-confirm="Hapus {{ r }}? Semua reservasinya ikut terhapus.">{% csrf_token %}<button class="btn sm danger">Hapus</button></form>{% endif %}</div></article>
+{% empty %}<p class="empty">Belum ada ruang. {% if pengelola %}Tambahkan ruang pertama.{% endif %}</p>{% endfor %}</div>
+<p id="kosong" class="empty" hidden>Tidak ada ruang yang cocok. Ubah kata kunci atau filter kapasitas.</p>{% endblock %}

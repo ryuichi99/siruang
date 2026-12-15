@@ -1,0 +1,8 @@
+{% extends 'reservasi/base.html' %}{% block c %}
+<div class="head"><div><h1>Reservasi saya</h1><p class="muted" style="margin:0">Pantau status pengajuan Anda.</p></div><a class="btn primary" href="{% url 'reservasi_baru' %}">Ajukan reservasi</a></div>
+<div class="chips" style="margin-bottom:1rem"><button class="chip on" data-status-filter="semua">Semua</button><button class="chip" data-status-filter="menunggu">Menunggu</button><button class="chip" data-status-filter="disetujui">Disetujui</button><button class="chip" data-status-filter="ditolak">Ditolak</button><button class="chip" data-status-filter="dibatalkan">Dibatalkan</button></div>
+<div class="list">{% for i in items %}<article class="card item" data-status="{{ i.status }}"><div><strong>{{ i.ruang }}</strong><div class="when">{{ i.tanggal|date:"l, j F Y" }} · {{ i.jam_mulai|time:"H:i" }}–{{ i.jam_selesai|time:"H:i" }}</div>
+<div class="muted">{{ i.keperluan }}{% if i.catatan_pengelola %} — Catatan pengelola: {{ i.catatan_pengelola }}{% endif %}</div></div>
+<div class="row-actions"><span class="badge {{ i.status }}">{{ i.get_status_display }}</span>
+{% if i.status == 'menunggu' or i.status == 'disetujui' %}<form method="post" action="{% url 'reservasi_batal' i.pk %}" data-confirm="Batalkan reservasi ini?">{% csrf_token %}<button class="btn sm danger">Batalkan</button></form>{% endif %}</div></article>
+{% empty %}<p class="empty">Belum ada reservasi. <a href="{% url 'reservasi_baru' %}">Ajukan yang pertama.</a></p>{% endfor %}</div>{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'reservasi/base.html' %}{% block c %}
+<div class="head"><div><h1>Ajukan reservasi</h1><p class="muted" style="margin:0">Jadwal hari yang dipilih dicek langsung, sebelum Anda mengirim.</p></div></div>
+<div class="form-grid"><div class="card"><form method="post" id="form-reservasi" data-cek="{% url 'api_cek' %}" novalidate>{% csrf_token %}
+{% if form.non_field_errors %}<div class="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+<div class="field">{{ form.ruang.label_tag }}{{ form.ruang }}{{ form.ruang.errors }}<small id="meter" class="muted"></small></div>
+<div class="field">{{ form.tanggal.label_tag }}{{ form.tanggal }}{{ form.tanggal.errors }}</div>
+<div class="split"><div class="field">{{ form.jam_mulai.label_tag }}{{ form.jam_mulai }}{{ form.jam_mulai.errors }}</div>
+<div class="field">{{ form.jam_selesai.label_tag }}{{ form.jam_selesai }}{{ form.jam_selesai.errors }}</div></div>
+<div class="chips field" aria-label="Durasi cepat"><span class="muted">Durasi:</span><button type="button" class="chip" data-dur="60">1 jam</button><button type="button" class="chip" data-dur="120">2 jam</button><button type="button" class="chip" data-dur="180">3 jam</button></div>
+<div class="field">{{ form.keperluan.label_tag }}{{ form.keperluan }}{{ form.keperluan.errors }}</div>
+<div class="field">{{ form.jumlah_peserta.label_tag }}{{ form.jumlah_peserta }}{{ form.jumlah_peserta.errors }}</div>
+<button class="btn primary">Kirim pengajuan</button></form></div>
+<div class="card"><h2>Jadwal ruang hari itu</h2>
+<div class="ribbon" id="ribbon" aria-hidden="true"></div>
+<div class="ticks" aria-hidden="true"><span>07</span><span>10</span><span>13</span><span>16</span><span>19</span><span>21</span></div>
+<div class="legend"><span><i style="background:var(--busy)"></i>Sudah disetujui</span><span><i style="background:var(--accent)"></i>Permintaan Anda</span></div>
+<div class="status" id="status" aria-live="polite">Pilih ruang dan tanggal untuk melihat jadwal hari itu.</div>
+<div id="saran-live"></div>
+{% if saran %}<div><p class="muted" style="margin:.6rem 0 .3rem">Setelah pengiriman terakhir, coba salah satu:</p><div class="chips">
+{% for a,b in saran.slot %}<button type="button" class="chip" data-mulai="{{ a|time:'H:i' }}" data-selesai="{{ b|time:'H:i' }}">{{ a|time:"H:i" }}–{{ b|time:"H:i" }}</button>{% endfor %}
+{% for r in saran.ruang %}<button type="button" class="chip" data-ruang="{{ r.pk }}">{{ r }} ({{ r.kapasitas }})</button>{% endfor %}</div></div>{% endif %}</div></div>
+{{ kapasitas|json_script:"kapasitas" }}{% endblock %}

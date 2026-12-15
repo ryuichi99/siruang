@@ -1,0 +1,4 @@
+{% extends 'reservasi/base.html' %}{% block c %}<div class="login"><h1>Masuk ke SIRUANG</h1><p class="muted">Ajukan dan pantau reservasi ruang kampus.</p>
+<div class="card"><form method="post">{% csrf_token %}{% if form.errors %}<div class="alert">Nama pengguna atau sandi salah. Periksa lagi lalu coba masuk.</div>{% endif %}
+<div class="field">{{ form.username.label_tag }}{{ form.username }}</div><div class="field">{{ form.password.label_tag }}{{ form.password }}</div>
+<button class="btn primary" style="width:100%;justify-content:center">Masuk</button></form></div></div>{% endblock %}
