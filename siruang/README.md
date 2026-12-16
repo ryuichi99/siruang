@@ -1,4 +1,4 @@
-# SIRUANG — Reservasi Ruang Kampus dengan Persetujuan Pengelola
+# SIRUANG, Reservasi Ruang Kampus dengan Persetujuan Pengelola
 
 Project Akhir Pemrograman Berbasis Kerangka Kerja (Informatika, Universitas Bengkulu). Framework: **Django 5/6** (pola MTV, setara MVC), SQLite.
 
