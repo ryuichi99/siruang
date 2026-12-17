@@ -81,3 +81,39 @@
   });
   cek();
 })();
+
+(function () {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  document.addEventListener("pointerdown", (event) => {
+    const target = event.target.closest("nav a, .btn");
+    if (!target || target.disabled || target.classList.contains("disabled")) return;
+
+    const rect = target.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height) * 1.4;
+    const ripple = document.createElement("span");
+
+    ripple.style.position = "absolute";
+    ripple.style.width = `${size}px`;
+    ripple.style.height = `${size}px`;
+    ripple.style.left = `${event.clientX - rect.left - size / 2}px`;
+    ripple.style.top = `${event.clientY - rect.top - size / 2}px`;
+    ripple.style.borderRadius = "50%";
+    ripple.style.background = "currentColor";
+    ripple.style.opacity = "0.18";
+    ripple.style.transform = "scale(0)";
+    ripple.style.pointerEvents = "none";
+    ripple.style.transition = "transform 450ms cubic-bezier(0.22, 1, 0.36, 1), opacity 450ms ease";
+
+    target.appendChild(ripple);
+
+    requestAnimationFrame(() => {
+      ripple.style.transform = "scale(1)";
+      ripple.style.opacity = "0";
+    });
+
+    setTimeout(() => {
+      ripple.remove();
+    }, 480);
+  });
+})();
