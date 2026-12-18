@@ -4,6 +4,14 @@ SIRUANG adalah aplikasi web berbasis Django untuk mengelola peminjaman ruang kam
 
 Fitur pembeda: saat jadwal bentrok, sistem tidak hanya menolak, tetapi **langsung menyarankan alternatif** berupa ruang lain yang kosong dan slot waktu terdekat di ruang yang sama.
 
+## Anggota Kelompok
+
+| Nama Lengkap | NPM | Peran Utama |
+|--------------|-----|-------------|
+| Ahmad Febriyan | G1A024005 | Backend & Data |
+| Muhammad Fikran Al Farizi | G1A024025 | Frontend & Integrasi |
+| Yudhistira Rizky Ramadhan | G1A024079 | QA & Pengembangan |
+
 ## Fitur
 
 **Mahasiswa**
@@ -40,128 +48,3 @@ Fitur pembeda: saat jadwal bentrok, sistem tidak hanya menolak, tetapi **langsun
 
 ## Struktur Proyek
 
-```
-siruang/
-├── config/                 # Konfigurasi proyek (settings, urls, wsgi, asgi)
-├── reservasi/              # Aplikasi utama
-│   ├── models.py           # Profile, Gedung, Ruang, Reservasi
-│   ├── views.py            # Logika halaman dan endpoint API
-│   ├── services.py         # Deteksi bentrok + saran alternatif
-│   ├── forms.py            # Validasi form
-│   ├── urls.py             # Routing
-│   ├── context.py          # Context processor peran pengguna
-│   ├── admin.py            # Registrasi Django Admin
-│   ├── tests.py            # Tes otomatis (11 skenario + tes layanan/tampilan)
-│   ├── management/commands/seed_data.py   # Data contoh
-│   ├── templates/          # Template HTML
-│   └── static/reservasi/   # app.css dan app.js
-├── manage.py
-└── requirements.txt
-```
-
-## Instalasi
-
-Prasyarat: Python 3.10+ dan `pip`.
-
-```bash
-# 1. Masuk ke folder proyek
-cd siruang
-
-# 2. Buat dan aktifkan virtual environment
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-
-# 3. Pasang dependensi
-pip install -r requirements.txt
-
-# 4. Buat tabel basis data
-python manage.py migrate
-
-# 5. (Opsional) Isi data contoh
-python manage.py seed_data
-
-# 6. Jalankan server
-python manage.py runserver
-```
-
-Buka `http://127.0.0.1:8000/` lalu login.
-
-## Data Contoh
-
-Perintah `seed_data` membuat data sintetis:
-
-| Akun         | Peran     |
-|--------------|-----------|
-| `mhs1`       | Mahasiswa |
-| `mhs2`       | Mahasiswa |
-| `pengelola1` | Pengelola |
-
-Selain akun, dibuat satu gedung (**Gedung Teknik**) dengan tiga ruang: Lab Komputer 1 (30), Ruang Seminar (80), dan R. Diskusi A (10).
-
-Kata sandi akun contoh diambil dari variabel lingkungan `SEED_PASSWORD`. Jika tidak diset, kata sandi acak dibuat dan **dicetak sekali** di terminal, jadi catat saat perintah dijalankan.
-
-```bash
-SEED_PASSWORD=rahasia-saya python manage.py seed_data
-```
-
-Untuk membuat akun admin Django (akses `/admin/`):
-
-```bash
-python manage.py createsuperuser
-```
-
-## Konfigurasi
-
-Dibaca dari variabel lingkungan:
-
-| Variabel            | Fungsi                                              | Default                          |
-|---------------------|-----------------------------------------------------|----------------------------------|
-| `DJANGO_SECRET_KEY` | Secret key Django                                   | Acak setiap server dijalankan    |
-| `DJANGO_DEBUG`      | `1` untuk mode debug, selain itu nonaktif           | `1`                              |
-| `SEED_PASSWORD`     | Kata sandi akun contoh pada `seed_data`             | Acak (dicetak sekali)            |
-
-> **Catatan:** jika `DJANGO_SECRET_KEY` tidak diset, kunci baru dibuat tiap server restart sehingga sesi login lama menjadi tidak valid. Untuk penggunaan lebih dari sekadar percobaan lokal, set variabel ini secara tetap.
-
-## Peran Pengguna
-
-Peran disimpan di model `Profile`. Pengguna baru otomatis menjadi **mahasiswa**. Untuk menjadikan seseorang pengelola, ubah `role` pada Profile-nya lewat Django Admin (`/admin/` → Profiles).
-
-## Daftar Endpoint
-
-| URL                              | Akses     | Keterangan                              |
-|----------------------------------|-----------|-----------------------------------------|
-| `/`                              | Login     | Daftar ruang                            |
-| `/reservasi/baru/`               | Login     | Form pengajuan reservasi                |
-| `/reservasi/saya/`               | Login     | Riwayat reservasi milik sendiri         |
-| `/reservasi/<id>/batal/`         | Pemilik   | Membatalkan reservasi (POST)            |
-| `/api/cek/`                      | Login     | Cek ketersediaan + saran alternatif (JSON) |
-| `/antrian/`                      | Pengelola | Antrian persetujuan                     |
-| `/antrian/<id>/setujui\|tolak/`  | Pengelola | Memutuskan reservasi (POST)             |
-| `/ruang/baru/`, `/ruang/<id>/ubah/`, `/ruang/<id>/hapus/` | Pengelola | CRUD ruang |
-| `/akun/login/`, `/akun/logout/`  | —         | Autentikasi                             |
-| `/admin/`                        | Superuser | Django Admin                            |
-
-Contoh pemanggilan `/api/cek/`:
-
-```
-GET /api/cek/?ruang=1&tanggal=2026-12-20&mulai=10:00&selesai=12:00&peserta=10
-```
-
-Nilai `status` pada respons: `kosong`, `info`, `salah`, `bentrok`, atau `ok`. Saat `bentrok`, respons memuat daftar `ruang` dan `slot` alternatif.
-
-## Menjalankan Tes
-
-```bash
-python manage.py test
-```
-
-Tes mencakup skenario: pengajuan normal, input tidak valid (jam terbalik, melebihi kapasitas, tanggal lampau), akses tanpa login atau tanpa izin, kasus batas slot bersebelahan, bentrok beserta saran alternatif, pencegahan persetujuan ganda yang bentrok, dan otorisasi CRUD ruang.
-
-## Catatan Penggunaan di Server
-
-Konfigurasi bawaan ditujukan untuk pengembangan lokal. Sebelum dipasang di server publik:
-
-- Set `DJANGO_DEBUG=0` dan `DJANGO_SECRET_KEY` yang tetap.
-- Isi `ALLOWED_HOSTS` di `config/settings.py` (saat ini kosong).
-- Jalankan `python manage.py collectstatic` dan sajikan berkas statis lewat web server.
-- Pertimbangkan basis data selain SQLite untuk beban banyak pengguna.
