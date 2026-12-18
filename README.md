@@ -1,4 +1,4 @@
-# SIRUANG — Sistem Reservasi Ruang Kampus
+# SIRUANG, Sistem Reservasi Ruang Kampus
 
 SIRUANG adalah aplikasi web berbasis Django untuk mengelola peminjaman ruang kampus. Mahasiswa dapat melihat daftar ruang, mengajukan reservasi, dan memantau statusnya. Pengelola memproses pengajuan melalui antrian persetujuan dan mengelola data ruang.
 
